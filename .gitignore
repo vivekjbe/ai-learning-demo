@@ -1,0 +1,40 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+.env.local
+
+# Data & local databases
+data/raw/
+data/processed/
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.db
+
+# Testing & tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
