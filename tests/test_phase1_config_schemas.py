@@ -68,6 +68,15 @@ class TestSettings:
         settings = Settings(_env_file=None)
         assert settings.classify_budget_tier(cost) == expected
 
+    def test_cors_origins_and_blank_regex_normalization(self) -> None:
+        settings = Settings(
+            _env_file=None,
+            cors_origins=" https://app.vercel.app , , http://localhost:5173 ",
+            cors_origin_regex="   ",
+        )
+        assert settings.get_cors_origins() == ["https://app.vercel.app", "http://localhost:5173"]
+        assert settings.cors_origin_regex is None
+
 
 class TestUserPreferences:
     """Tests for UserPreferences normalization and edge-case validation."""

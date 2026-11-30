@@ -51,6 +51,11 @@ class Settings(BaseSettings):
     cache_ttl_seconds: int = Field(default=300, ge=0)
     api_host: str = "0.0.0.0"
     api_port: int = Field(default=8000, ge=1, le=65535)
+    cors_origins: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "http://localhost:4173,http://127.0.0.1:4173"
+    )
+    cors_origin_regex: str | None = None
 
     @field_validator("data_raw_dir", "data_processed_path", "db_path", mode="after")
     @classmethod
@@ -59,7 +64,7 @@ class Settings(BaseSettings):
             return _PROJECT_ROOT / value
         return value
 
-    @field_validator("llm_base_url", mode="before")
+    @field_validator("llm_base_url", "cors_origin_regex", mode="before")
     @classmethod
     def _empty_str_to_none(cls, value: object) -> object:
         if isinstance(value, str) and not value.strip():
@@ -97,6 +102,10 @@ class Settings(BaseSettings):
     def has_llm_credentials(self) -> bool:
         """Return True when a non-empty LLM API key is configured."""
         return self.resolve_llm_api_key() is not None
+
+    def get_cors_origins(self) -> list[str]:
+        """Parse comma-separated CORS_ORIGINS into a clean list of origin URLs."""
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
     def classify_budget_tier(self, cost_for_two: int | None) -> Literal["low", "medium", "high"] | None:
         """Map an integer cost-for-two value into a configured budget tier."""

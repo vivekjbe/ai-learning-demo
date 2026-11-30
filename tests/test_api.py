@@ -230,3 +230,21 @@ class TestFastAPIEndpoints:
         k3 = TTLCache.build_key(UserPreferences(location="koramangala", cuisine=["italian"], top_k=3))
         assert k1 == k2
         assert k1 != k3
+
+    def test_configurable_cors_origins_and_regex(self, tmp_path: Path) -> None:
+        settings = _create_test_settings(tmp_path, with_dataset=True).model_copy(
+            update={
+                "cors_origins": "https://prod.example.com",
+                "cors_origin_regex": r"https://.*\.vercel\.app",
+            }
+        )
+        client = TestClient(create_app(settings=settings))
+
+        prod_resp = client.get("/health", headers={"Origin": "https://prod.example.com"})
+        assert prod_resp.headers.get("access-control-allow-origin") == "https://prod.example.com"
+
+        preview_resp = client.get("/health", headers={"Origin": "https://demo-git-main.vercel.app"})
+        assert preview_resp.headers.get("access-control-allow-origin") == "https://demo-git-main.vercel.app"
+
+        blocked_resp = client.get("/health", headers={"Origin": "https://evil.example.org"})
+        assert "access-control-allow-origin" not in blocked_resp.headers
