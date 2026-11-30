@@ -34,6 +34,8 @@ def build_dataset(*, force_download: bool = False) -> int:
     print(f"Null ratings:         {stats.null_ratings}")
     print(f"Null costs:           {stats.null_costs}")
     print(f"Store ready:          {store.is_ready()} ({store.count()} rows)")
+    if not store.is_ready() or store.count() == 0:
+        raise RuntimeError(f"Dataset build failed: '{settings.db_path}' is not ready or empty.")
     return 0
 
 

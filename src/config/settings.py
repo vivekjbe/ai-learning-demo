@@ -7,7 +7,15 @@ from typing import Literal
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-_PROJECT_ROOT = Path(__file__).resolve().parents[2]
+def _resolve_project_root() -> Path:
+    """Resolve repository root whether imported from source tree or site-packages."""
+    module_root = Path(__file__).resolve().parents[2]
+    if (module_root / "pyproject.toml").exists():
+        return module_root
+    return Path.cwd()
+
+
+_PROJECT_ROOT = _resolve_project_root()
 
 
 class Settings(BaseSettings):
